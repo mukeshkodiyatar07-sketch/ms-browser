@@ -31,6 +31,20 @@ jobs:
           python3 -m pip install --upgrade pip
           python3 -m pip install buildozer cython==0.29.36
 
+      - name: Bootstrap Android SDK
+        run: |
+          buildozer android debug || echo "Preparing stable Android SDK packages"
+
+      - name: Install stable Android build tools
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses
+          sed -i '/^\[buildozer\]/i android.skip_update = True' buildozer.spec
+
       - name: Build APK
         run: buildozer -v android debug
 
@@ -39,3 +53,5 @@ jobs:
         with:
           name: MS-Browser-APK
           path: bin/*.apk
+          if-no-files-found: error
+          
